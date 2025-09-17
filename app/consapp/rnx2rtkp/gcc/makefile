@@ -1,14 +1,19 @@
 # makefile for rnx2rtkp
-BINDIR  = /usr/local/bin
+BINDIR  = ../../../../bin
 SRC     = ../../../../src
+
+include ../../../../.env
+
+# set python lib path
+LDFLAGS = -Wl,-rpath,$(PYTHON_LIB)
 
 OPTS    = -DTRACE -DENAGLO -DENAQZS -DENAGAL -DENACMP -DENAIRN -DNFREQ=4 -DNEXOBS=3
 #OPTS    = -DTRACE -DENAGLO -DENAQZS -DENAGAL -DENACMP -DENAIRN -DNFREQ=5 -DIERS_MODEL
 #OPTS    = -DENAGLO -DENAQZS -DENAGAL -DENACMP -DNFREQ=2
 
 # for no lapack
-CFLAGS  = -std=c99 -Wall -O3 -pedantic -Wno-unused-but-set-variable -I$(SRC) $(OPTS)
-LDLIBS  = -lgfortran -lm
+CFLAGS  = -std=c99 -Wall -O3 -pedantic -Wno-unused-but-set-variable -I$(SRC) $(OPTS) -I$(PYTHON_INC)
+LDLIBS  = -lgfortran -lm -L$(PYTHON_LIB) -l$(PYTHON_BIN)
 
 #CFLAGS  = -std=c99 -Wall -O3 -pedantic -Wno-unused-but-set-variable -I$(SRC) -DLAPACK $(OPTS)
 #LDLIBS  = -lm -lrt -llapack -lblas
@@ -23,7 +28,7 @@ LDLIBS  = -lgfortran -lm
 #CFLAGS  = -std=c99 -O3 -pedantic -Wno-unused-but-set-variable -I$(SRC) $(OPTS) -DMKL
 #LDLIBS  = -L$(MKLDIR)/intel64 -lmkl_intel_lp64 -lmkl_core -lmkl_gnu_thread -lpthread -lgomp -lm -lrt
 
-all        : rnx2rtkp
+all        : rnx2rtkp install
 rnx2rtkp   : rnx2rtkp.o rtkcmn.o trace.o rinex.o rtkpos.o postpos.o solution.o
 rnx2rtkp   : lambda.o geoid.o sbas.o preceph.o pntpos.o ephemeris.o options.o
 rnx2rtkp   : ppp.o ppp_ar.o rtcm.o rtcm2.o rtcm3.o rtcm3e.o ionex.o tides.o
